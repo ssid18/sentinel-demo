@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentinel | The Code-Aware AI Security Agent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'brand-purple': '#9F54FF',
+              'brand-cyan': '#00D4FF',
+              'dark-primary': '#0A0A1F',
+              'dark-secondary': '#10102A',
+              'light-primary': '#F3F4F6',
+              'light-secondary': '#FFFFFF',
+              'light-text': '#E1E1FF',
+              'medium-text': '#A4A4C8',
+              'dark-text': '#1F2937',
+              'medium-dark-text': '#4B5563',
+            },
+            fontFamily: {
+              heading: ['Syne', 'sans-serif'],
+              sans: ['Inter', 'sans-serif'],
+              mono: ['Fira Code', 'monospace'],
+            },
+            animation: {
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'flip-in': 'flipInX 1s ease-out forwards',
+              'slide-up-bounce': 'slideUpBounce 1s ease-out forwards',
+              'float-fast': 'float 25s infinite linear',
+              'float-medium': 'float 45s infinite linear',
+              'float-slow': 'float 65s infinite linear',
+              'pan-background': 'panBackground 20s ease infinite',
+              'scanner-spin': 'scannerSpin 2s linear infinite',
+              'fade-in': 'fadeIn 0.3s ease-out forwards',
+              'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+              'aurora': 'aurora 20s linear infinite alternate',
+            },
+            keyframes: {
+              flipInX: {
+                '0%': { transform: 'perspective(400px) rotate3d(1, 0, 0, 90deg)', opacity: '0' },
+                '40%': { transform: 'perspective(400px) rotate3d(1, 0, 0, -20deg)' },
+                '60%': { transform: 'perspective(400px) rotate3d(1, 0, 0, 10deg)' },
+                '80%': { transform: 'perspective(400px) rotate3d(1, 0, 0, -5deg)' },
+                '100%': { transform: 'perspective(400px)', opacity: '1' },
+              },
+              slideUpBounce: {
+                  '0%': { transform: 'translateY(100px)', opacity: '0' },
+                  '60%': { transform: 'translateY(-15px)', opacity: '1' },
+                  '80%': { transform: 'translateY(5px)' },
+                  '100%': { transform: 'translateY(0)' },
+              },
+              float: {
+                '0%': { transform: 'translateY(100vh) rotate(0deg)' },
+                '100%': { transform: 'translateY(-100vh) rotate(360deg)' },
+              },
+              panBackground: {
+                '0%': { 'background-position': '0% 50%' },
+                '50%': { 'background-position': '100% 50%' },
+                '100%': { 'background-position': '0% 50%' },
+              },
+              scannerSpin: {
+                '0%': { transform: 'rotate(0deg)', opacity: '1' },
+                '50%': { transform: 'rotate(180deg)', opacity: '0.5' },
+                '100%': { transform: 'rotate(360deg)', opacity: '1' },
+              },
+              fadeIn: {
+                'from': { opacity: '0', transform: 'translateY(-10px)' },
+                'to': { opacity: '1', transform: 'translateY(0)' },
+              },
+              fadeInUp: {
+                'from': { opacity: '0', transform: 'translateY(20px) scale(0.98)' },
+                'to': { opacity: '1', transform: 'translateY(0) scale(1)' },
+              },
+              aurora: {
+                '0%': { 'background-position': '0% 50%, 50% 50%, 100% 50%' },
+                '100%': { 'background-position': '100% 50%, 50% 50%, 0% 50%' },
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Syne:wght@700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link id="hljs-dark-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link id="hljs-light-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css" disabled>
+    <script>
+      // Prevents flash of incorrect theme
+      (function() {
+        const theme = localStorage.getItem('sentinel-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+          const darkThemeEl = document.getElementById('hljs-dark-theme');
+          const lightThemeEl = document.getElementById('hljs-light-theme');
+          if (darkThemeEl) darkThemeEl.disabled = true;
+          if (lightThemeEl) lightThemeEl.disabled = false;
+        }
+      })();
+    </script>
+    <script src="https://aistudiocdn.com/js-beautify@^1.15.1/js/lib/beautify.js"></script>
+    <script src="https://aistudiocdn.com/js-beautify@^1.15.1/js/lib/beautify-css.js"></script>
+    <script src="https://aistudiocdn.com/js-beautify@^1.15.1/js/lib/beautify-html.js"></script>
+    <script src="https://cdn.jsdelivr.net/combine/npm/highlight.js@11.9.0/build/highlight.min.js,npm/highlight.js@11.9.0/build/languages/python.min.js,npm/highlight.js@11.9.0/build/languages/typescript.min.js,npm/highlight.js@11.9.0/build/languages/xml.min.js,npm/highlight.js@11.9.0/build/languages/hcl.min.js,npm/highlight.js@11.9.0/build/languages/diff.min.js"></script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+        line-height: 1.7;
+      }
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Syne', sans-serif;
+      }
+      /* Custom Scrollbar Styling */
+      ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+      }
+      ::-webkit-scrollbar-track {
+        background: theme('colors.light-primary');
+      }
+      .dark ::-webkit-scrollbar-track {
+        background: theme('colors.dark-primary');
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: theme('colors.medium-text');
+        border-radius: 10px;
+        border: 3px solid theme('colors.light-primary');
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background-color: theme('colors.medium-dark-text');
+        border: 3px solid theme('colors.dark-primary');
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: theme('colors.brand-cyan');
+      }
+      .hljs {
+        background: transparent !important;
+      }
+      .glass-effect {
+        background: rgba(243, 244, 246, 0.8); /* light-primary */
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      .dark .glass-effect {
+        background: rgba(16, 16, 42, 0.75); /* dark-secondary */
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 8px 32px 0 rgba(159, 84, 255, 0.1); /* Subtle purple glow */
+      }
+      .horizontal-scroller::-webkit-scrollbar {
+        height: 8px;
+      }
+      .horizontal-scroller::-webkit-scrollbar-track {
+        background: #e5e7eb;
+        border-radius: 10px;
+      }
+      .dark .horizontal-scroller::-webkit-scrollbar-track {
+        background: #10102A;
+      }
+      .horizontal-scroller::-webkit-scrollbar-thumb {
+        background-color: #9F54FF;
+        border-radius: 10px;
+        border: 2px solid #e5e7eb;
+      }
+       .dark .horizontal-scroller::-webkit-scrollbar-thumb {
+        border: 2px solid #10102A;
+      }
+      .gradient-text {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-purple to-brand-cyan;
+      }
+      .btn-primary {
+        @apply inline-block text-center font-semibold text-white px-6 py-3 rounded-lg transition-all duration-300 border border-transparent;
+        background-image: linear-gradient(to right, theme('colors.brand-purple'), theme('colors.brand-cyan'), theme('colors.brand-purple'));
+        background-size: 200% auto;
+        box-shadow: 0 4px 15px 0 rgba(159, 84, 255, 0.3);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background-position: right center;
+        transform: scale(1.05);
+        box-shadow: 0 0 20px theme('colors.brand-purple / 50%');
+        border-color: theme('colors.brand-cyan');
+      }
+      .btn-secondary {
+        @apply inline-block text-center font-semibold text-white px-4 py-2 rounded-lg transition-all duration-300 border border-brand-purple/50 bg-brand-purple/80;
+        box-shadow: 0 4px 15px 0 rgba(159, 84, 255, 0.2);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        @apply bg-brand-purple border-brand-cyan;
+        transform: scale(1.05);
+        box-shadow: 0 0 20px theme('colors.brand-purple / 40%');
+      }
+      .btn-outline {
+        @apply inline-block text-center font-semibold p-1 rounded-lg bg-gradient-to-r from-brand-purple to-brand-cyan;
+      }
+      .btn-outline > span {
+         @apply block bg-light-primary text-dark-text px-5 py-2 rounded-md transition-all duration-300;
+      }
+      .dark .btn-outline > span {
+        @apply bg-dark-primary text-white;
+      }
+      .btn-outline:hover > span {
+        @apply bg-transparent text-white;
+      }
+      .scroll-animate {
+          opacity: 0;
+          transform: translateY(40px);
+          transition: opacity 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+      }
+      .is-visible .scroll-animate, .scroll-animate.is-visible {
+          opacity: 1;
+          transform: translateY(0);
+      }
+      .pause-animation:hover {
+        animation-play-state: paused;
+      }
+      /* Custom styles for CodeMirror diff view */
+      .cm-line-insert {
+          background-color: rgba(46, 160, 67, 0.15);
+          animation: fadeIn 0.3s ease-in;
+      }
+      .cm-line-delete {
+          background-color: rgba(248, 81, 73, 0.15);
+          animation: fadeIn 0.3s ease-in;
+      }
+      .cm-editor {
+          height: 100%;
+          border-radius: 0.375rem; /* rounded-md */
+          overflow: hidden;
+      }
+      .cm-gutters {
+          background-color: transparent !important;
+          border-right: 0 !important;
+      }
+      .cm-scroller {
+          font-family: 'Fira Code', monospace;
+          font-size: 0.875rem; /* text-sm */
+      }
+      .dark .cm-editor {
+          background-color: #0A0A1F !important; /* dark-primary */
+      }
+      .light .cm-editor {
+          background-color: #F3F4F6 !important; /* light-primary */
+      }
+
+      /* Theme Transition with View Transitions API */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      .dark::view-transition-old(root) { z-index: 1; }
+      .dark::view-transition-new(root) { z-index: 9999; }
+      ::view-transition-old(root) { z-index: 9999; }
+      ::view-transition-new(root) { z-index: 1; }
+
+      @keyframes clip-reveal {
+        from { clip-path: circle(0 at var(--x) var(--y)); }
+        to { clip-path: circle(150vw at var(--x) var(--y)); }
+      }
+
+      /* Animate the NEW content when switching TO dark mode */
+      .dark::view-transition-new(root) {
+        animation: clip-reveal 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      /* Animate the OLD content when switching FROM dark mode */
+      html:not(.dark)::view-transition-old(root) {
+        animation: clip-reveal 0.5s cubic-bezier(0.4, 0, 0.2, 1) reverse;
+      }
+
+      /* Marquee Scroller */
+      .marquee-container {
+        display: flex;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+        mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+      }
+      
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.17.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "octokit": "https://aistudiocdn.com/octokit@^3.2.0",
+    "three": "https://aistudiocdn.com/three@^0.167.0/build/three.module.js",
+    "three/": "https://aistudiocdn.com/three@^0.167.0/",
+    "three/examples/jsm/loaders/SVGLoader.js": "https://aistudiocdn.com/three@^0.167.0/examples/jsm/loaders/SVGLoader.js",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^11.3.19",
+    "@uiw/react-codemirror": "https://aistudiocdn.com/@uiw/react-codemirror@^4.23.0",
+    "@uiw/codemirror-theme-atomone": "https://aistudiocdn.com/@uiw/codemirror-theme-atomone@^4.23.0",
+    "@codemirror/view": "https://aistudiocdn.com/@codemirror/view@^6.28.0",
+    "@codemirror/state": "https://aistudiocdn.com/@codemirror/state@^6.4.1",
+    "@codemirror/language": "https://aistudiocdn.com/@codemirror/language@^6.10.2",
+    "@codemirror/lang-python": "https://aistudiocdn.com/@codemirror/lang-python@^6.1.6",
+    "@codemirror/lang-javascript": "https://aistudiocdn.com/@codemirror/lang-javascript@^6.2.2",
+    "diff-match-patch": "https://aistudiocdn.com/diff-match-patch@^1.0.5",
+    "react-dnd": "https://aistudiocdn.com/react-dnd@^16.0.1",
+    "react-dnd-html5-backend": "https://aistudiocdn.com/react-dnd-html5-backend@^16.0.1"
+  }
+}
+</script>
+</head>
+  <body class="bg-light-primary dark:bg-dark-primary">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+    
+    <!-- UMD Scripts: Moved here to ensure React is on the window object before they execute -->
+    <script src="https://aistudiocdn.com/apexcharts@^3.49.1/dist/apexcharts.min.js"></script>
+    <script src="https://aistudiocdn.com/react-apexcharts@^1.4.1/dist/react-apexcharts.min.js"></script>
+    <script src="https://aistudiocdn.com/swr@^2.2.5/dist/index.js"></script>
+    <script src="https://aistudiocdn.com/jspdf@^2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://aistudiocdn.com/html2canvas@^1.4.1/dist/html2canvas.min.js"></script>
+  </body>
+</html>
